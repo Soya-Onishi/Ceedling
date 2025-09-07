@@ -373,6 +373,13 @@ class TestInvoker
         @batchinator.exec(workload: :compile, things: @testables) do |_, details|
           details[:objects].each do |obj|
             src = @file_finder.find_build_input_file(filepath: obj, context: context)
+           
+            # Switch tool by file extension
+            tool = TOOLS_TEST_COMPILER
+            if @file_wrapper.extname(src) == @configurator.extension_assembly
+              tool = TOOLS_TEST_ASSEMBLER
+            end
+
             compile_test_component(tool: details[:tool], context: context, test: details[:name], source: src, object: obj, msg: details[:msg])
           end
         end
